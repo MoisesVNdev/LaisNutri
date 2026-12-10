@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#16A34A">
+  <meta name="description" content="NutriCheck PWA — Acompanhamento diário de dieta, água e exercícios.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="NutriCheck">
+  <title>NutriCheck — Diário de Dieta</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Tela de Boas-Vindas (Onboarding) -->
+  <section id="onboarding-screen" class="onboarding-screen hidden" aria-label="Boas-vindas">
+    <div class="onboarding-card">
+      <div class="onboarding-brand">
+        <img src="./icon-192.png" alt="Logo NutriCheck" class="brand-logo" width="64" height="64">
+        <h1>NutriCheck</h1>
+        <p>Seu diário simples de alimentação, água e hábitos.</p>
+      </div>
+
+      <form id="onboarding-form" class="form-stack" novalidate>
+        <div class="form-group">
+          <label for="ob-name">Seu Nome <span class="required">*</span></label>
+          <input type="text" id="ob-name" name="name" placeholder="Ex: Valéria Vanda" required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="ob-goal">Objetivo do Mês <span class="optional">(opcional)</span></label>
+          <input type="text" id="ob-goal" name="goal" placeholder="Ex: Reeducação alimentar">
+        </div>
+
+        <div class="form-group">
+          <label>Meta Diária de Água</label>
+          <div class="water-goal-chips" id="ob-water-chips" role="group" aria-label="Meta de água">
+            <button type="button" class="chip-btn" data-ml="1500">1500 ml</button>
+            <button type="button" class="chip-btn active" data-ml="2000">2000 ml (2L)</button>
+            <button type="button" class="chip-btn" data-ml="2500">2500 ml</button>
+            <button type="button" class="chip-btn" data-ml="3000">3000 ml</button>
+            <button type="button" class="chip-btn" data-ml="custom">Personalizado</button>
+          </div>
+          <div id="ob-water-custom-wrap" class="custom-water-wrap hidden">
+            <input type="number" id="ob-water-custom" min="500" max="6000" step="100" placeholder="Ex: 2200">
+            <span class="unit-suffix">ml</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ob-nutri">WhatsApp da Nutricionista <span class="optional">(opcional)</span></label>
+          <input type="tel" id="ob-nutri" name="nutri" placeholder="(81) 99999-9999" inputmode="tel">
+        </div>
+
+        <button type="submit" class="btn-primary btn-lg">Começar meu diário</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Aplicativo Principal -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Cabeçalho -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 id="header-greeting" class="header-greeting">Olá!</h1>
+        <p id="header-goal" class="header-goal hidden"></p>
+      </div>
+      <div class="header-right">
+        <div id="streak-badge" class="streak-badge" title="Dias consecutivos com pelo menos 3 hábitos registrados">
+          <span aria-hidden="true">🔥</span>
+          <span id="streak-count">0 dias</span>
+        </div>
+        <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Configurações" title="Configurações">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ABA 1: HOJE (DIÁRIO) -->
+      <section id="tab-hoje" class="tab-panel active" aria-labelledby="nav-hoje">
+        <!-- Alerta de dia anterior pendente -->
+        <div id="yesterday-alert" class="alert-banner alert-info hidden" role="status">
+          <div class="alert-text">
+            <strong>Ontem ficou em branco</strong>
+            <span id="yesterday-alert-msg">Você não registrou ontem. Preencher agora?</span>
+          </div>
+          <button type="button" id="btn-fill-yesterday" class="btn-sm btn-primary">Preencher</button>
+        </div>
+
+        <!-- Seletor de Data Ativa -->
+        <div class="date-nav-card">
+          <button type="button" id="btn-prev-day" class="date-nav-btn" aria-label="Dia Anterior">
+            <span>&lsaquo;</span>
+            <span class="nav-btn-label">Anterior</span>
+          </button>
+          <div class="date-picker-trigger">
+            <button type="button" id="btn-date-display" class="date-display-btn" aria-label="Selecionar data">
+              <span id="active-date-label" class="date-label-main">Hoje</span>
+              <span id="active-date-sub" class="date-label-sub"></span>
+            </button>
+            <input type="date" id="native-date-input" class="native-date-overlay" aria-label="Escolher data no calendário">
+          </div>
+          <button type="button" id="btn-next-day" class="date-nav-btn" aria-label="Próximo Dia">
+            <span class="nav-btn-label">Próximo</span>
+            <span>&rsaquo;</span>
+          </button>
+        </div>
+
+        <!-- Banner Modo Retroativo -->
+        <div id="retro-banner" class="alert-banner alert-warning hidden">
+          <span id="retro-banner-text">Preenchendo dia anterior</span>
+          <button type="button" id="btn-back-today" class="btn-sm btn-outline-dark">Voltar para Hoje</button>
+        </div>
+
+        <!-- Atalho de madrugada (00:00 - 04:59) para Ceia de ontem -->
+        <div id="late-night-hint" class="late-night-hint hidden">
+          <span>Ainda acordado(a)?</span>
+          <button type="button" id="btn-late-night-ceia" class="link-btn">Registrar na Ceia de ontem</button>
+        </div>
+
+        <!-- Atalho de preenchimento rápido -->
+        <div class="quick-fill-row">
+          <button type="button" id="btn-mark-all-perfect" class="btn-quick-perfect">
+            <span aria-hidden="true">✨</span> Marcar dia todo como Segui 100%
+          </button>
+        </div>
+
+        <!-- Seletor Rápido das 5 Refeições -->
+        <div class="meal-pills" id="meal-pills" role="tablist" aria-label="Refeições do dia">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Card Dinâmico da Refeição -->
+        <article class="card meal-card" aria-label="Registro da refeição selecionada">
+          <div class="meal-card-header">
+            <div>
+              <h2 id="meal-title" class="meal-title">Café da Manhã</h2>
+              <p id="meal-time-range" class="meal-time-range">06:00 – 10:59</p>
+            </div>
+            <span id="meal-status-pill" class="status-badge status-NI">Não Informou</span>
+          </div>
+
+          <div class="status-actions" id="meal-status-buttons" role="group" aria-label="Como foi esta refeição?">
+            <button type="button" class="status-btn status-btn-A" data-status="A">
+              <span class="status-dot dot-A" aria-hidden="true"></span>
+              <span class="status-btn-text">Segui 100%</span>
+            </button>
+            <button type="button" class="status-btn status-btn-PM" data-status="PM">
+              <span class="status-dot dot-PM" aria-hidden="true"></span>
+              <span class="status-btn-text">Parcial / Adaptei</span>
+            </button>
+            <button type="button" class="status-btn status-btn-E" data-status="E">
+              <span class="status-dot dot-E" aria-hidden="true"></span>
+              <span class="status-btn-text">Fugi da dieta</span>
+            </button>
+          </div>
+
+          <!-- Toggle Refeição Livre Planejada (visível para PM ou E) -->
+          <div id="free-meal-wrap" class="free-meal-wrap hidden">
+            <button type="button" id="btn-free-meal" class="free-meal-chip" aria-pressed="false">
+              <span aria-hidden="true">🍽️</span>
+              <span>Refeição Livre Planejada</span>
+            </button>
+          </div>
+
+          <!-- Campo de Observação -->
+          <div id="meal-note-wrap" class="meal-note-wrap">
+            <label for="meal-note" class="meal-note-label">Observação da refeição</label>
+            <textarea id="meal-note" rows="2" placeholder="Ex: Comi um doce após o almoço / Troquei arroz por purê"></textarea>
+          </div>
+        </article>
+
+        <!-- Módulo Interativo de Água -->
+        <article class="card water-card" aria-label="Consumo de água">
+          <div class="water-card-top">
+            <div class="water-visual" aria-hidden="true">
+              <svg class="water-bottle-svg" viewBox="0 0 64 96" width="56" height="84">
+                <defs>
+                  <clipPath id="bottle-clip">
+                    <path d="M22,4 L42,4 L42,14 L50,24 L50,86 C50,90 46,92 42,92 L22,92 C18,92 14,90 14,86 L14,24 L22,14 Z" />
+                  </clipPath>
+                </defs>
+                <!-- Fundo da garrafa -->
+                <path d="M22,4 L42,4 L42,14 L50,24 L50,86 C50,90 46,92 42,92 L22,92 C18,92 14,90 14,86 L14,24 L22,14 Z" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+                <!-- Nível de água animado -->
+                <g clip-path="url(#bottle-clip)">
+                  <rect id="water-fill-rect" x="10" y="92" width="44" height="92" fill="#0EA5E9" class="water-fill-rect"/>
+                </g>
+                <!-- Tampa -->
+                <rect x="20" y="2" width="24" height="6" rx="2" fill="#0369A1"/>
+              </svg>
+            </div>
+            <div class="water-info">
+              <div class="water-header-row">
+                <h2>Água</h2>
+                <span id="water-status-pill" class="status-badge status-NI">NI</span>
+              </div>
+              <p id="water-progress-text" class="water-progress-text">0 ml / 2.000 ml — 0%</p>
+              <div class="water-bar-track">
+                <div id="water-bar-fill" class="water-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="water-controls">
+            <button type="button" class="water-btn water-btn-minus" data-delta="-200" aria-label="Remover 200 ml">-200 ml</button>
+            <button type="button" class="water-btn water-btn-add" data-delta="200">+200 ml</button>
+            <button type="button" class="water-btn water-btn-add" data-delta="300">+300 ml</button>
+            <button type="button" class="water-btn water-btn-add" data-delta="500">+500 ml</button>
+          </div>
+        </article>
+
+        <!-- Módulo de Exercício Físico -->
+        <article class="card exercise-card" aria-label="Exercício físico">
+          <div class="exercise-header">
+            <div>
+              <h2>Exercício Físico</h2>
+              <p class="exercise-sub">Meta diária: &ge; 30 min</p>
+            </div>
+            <span id="exercise-status-pill" class="status-badge status-NI">NI</span>
+          </div>
+          <div class="status-actions" id="exercise-status-buttons" role="group" aria-label="Status do exercício">
+            <button type="button" class="status-btn status-btn-A" data-exercise="A">
+              <span class="status-dot dot-A" aria-hidden="true"></span>
+              <span class="status-btn-text">Feito (&ge; 30 min)</span>
+            </button>
+            <button type="button" class="status-btn status-btn-PM" data-exercise="PM">
+              <span class="status-dot dot-PM" aria-hidden="true"></span>
+              <span class="status-btn-text">Parcial (&lt; 30 min)</span>
+            </button>
+            <button type="button" class="status-btn status-btn-E" data-exercise="E">
+              <span class="status-dot dot-E" aria-hidden="true"></span>
+              <span class="status-btn-text">Não fiz</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ABA 2: MINHA DIETA -->
+      <section id="tab-dieta" class="tab-panel" aria-labelledby="nav-dieta">
+        <article class="card">
+          <div class="section-header-row">
+            <div>
+              <h2>Plano Alimentar (Texto)</h2>
+              <p class="section-sub">Cole ou escreva seu cardápio para consulta rápida.</p>
+            </div>
+            <span id="diet-save-indicator" class="save-indicator">Salvo</span>
+          </div>
+          <textarea id="diet-text-input" class="diet-textarea" rows="8" placeholder="Ex:&#10;Café: 2 ovos mexidos + 1 fatia de pão integral + café sem açúcar&#10;Almoço: 120g frango grelhado + 3 col. arroz + salada à vontade..."></textarea>
+        </article>
+
+        <article class="card">
+          <h2>Foto / Print do Cardápio</h2>
+          <p class="section-sub">Anexe uma foto do seu plano. Ela será comprimida automaticamente para caber no celular.</p>
+
+          <div class="diet-photo-actions">
+            <label for="diet-photo-input" class="btn-secondary btn-file-label">
+              <span aria-hidden="true">📷</span>
+              <span id="diet-photo-btn-text">Anexar foto do cardápio</span>
+            </label>
+            <input type="file" id="diet-photo-input" accept="image/*" class="sr-only">
+            <button type="button" id="btn-remove-diet-photo" class="btn-danger-outline hidden">Remover foto</button>
+          </div>
+
+          <div id="diet-photo-preview-wrap" class="diet-photo-preview-wrap hidden">
+            <img id="diet-photo-preview" src="" alt="Foto do cardápio da dieta" class="diet-photo-preview">
+            <p class="zoom-hint">Toque na imagem para ampliar em tela cheia</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- ABA 3: RELATÓRIO -->
+      <section id="tab-relatorio" class="tab-panel" aria-labelledby="nav-relatorio">
+        <!-- Navegação de Mês -->
+        <div class="month-nav-card">
+          <button type="button" id="btn-prev-month" class="date-nav-btn" aria-label="Mês anterior">&lsaquo; Anterior</button>
+          <h2 id="report-month-label" class="report-month-label">Dezembro 2026</h2>
+          <button type="button" id="btn-next-month" class="date-nav-btn" aria-label="Próximo mês">Próximo &rsaquo;</button>
+        </div>
+
+        <!-- Resumo Estatístico -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-adherence">0%</span>
+            <span class="stat-label">Acertos (A)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-days">0</span>
+            <span class="stat-label">Dias registrados</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-streak">0</span>
+            <span class="stat-label">Sequência atual</span>
+          </div>
+        </div>
+
+        <!-- Tabela Dinâmica do Mês -->
+        <article class="card table-card">
+          <div class="table-legend-bar">
+            <span class="legend-item"><i class="dot-A"></i> A = Acertou</span>
+            <span class="legend-item"><i class="dot-PM"></i> PM = Pode Melhorar</span>
+            <span class="legend-item"><i class="dot-E"></i> E = Errou</span>
+            <span class="legend-item"><i class="dot-NI"></i> NI = Não Informou</span>
+          </div>
+          <div class="table-scroll-wrap">
+            <table id="monthly-report-table" class="report-table">
+              <!-- Renderizado via JS -->
+            </table>
+          </div>
+          <p class="table-tip">Toque em qualquer célula para ver observações ou editar aquele dia.</p>
+        </article>
+
+        <!-- Compartilhamento para Nutricionista -->
+        <article class="card share-card">
+          <h2>Enviar para a Nutricionista</h2>
+          <p class="section-sub">Escolha o período para gerar o print e o resumo clínico:</p>
+
+          <div class="period-selector" id="report-period-selector" role="group" aria-label="Período do relatório">
+            <button type="button" class="period-btn" data-period="today">Hoje</button>
+            <button type="button" class="period-btn" data-period="7days">Últimos 7 dias</button>
+            <button type="button" class="period-btn active" data-period="month">Mês atual</button>
+          </div>
+
+          <div class="share-buttons-stack">
+            <button type="button" id="btn-share-whatsapp" class="btn-primary btn-lg">
+              <span aria-hidden="true">📲</span> Enviar Print + Resumo no WhatsApp
+            </button>
+            <button type="button" id="btn-download-csv" class="btn-secondary">
+              <span aria-hidden="true">📄</span> Baixar Planilha (.csv)
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Barra de Navegação Inferior Fixa -->
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button type="button" id="nav-hoje" class="bottom-nav-btn active" data-tab="hoje">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Hoje</span>
+      </button>
+      <button type="button" id="nav-dieta" class="bottom-nav-btn" data-tab="dieta">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>Minha Dieta</span>
+      </button>
+      <button type="button" id="nav-relatorio" class="bottom-nav-btn" data-tab="relatorio">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Relatório</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal de Configurações -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settings-title">Configurações</h2>
+        <button type="button" class="icon-btn modal-close" data-close="settings-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="settings-form" class="modal-body form-stack">
+        <div class="form-group">
+          <label for="cfg-name">Nome do Paciente</label>
+          <input type="text" id="cfg-name" required>
+        </div>
+        <div class="form-group">
+          <label for="cfg-goal">Objetivo do Mês</label>
+          <input type="text" id="cfg-goal" placeholder="Ex: Reeducação alimentar">
+        </div>
+        <div class="form-group">
+          <label>Meta Diária de Água</label>
+          <div class="water-goal-chips" id="cfg-water-chips">
+            <button type="button" class="chip-btn" data-ml="1500">1500 ml</button>
+            <button type="button" class="chip-btn" data-ml="2000">2000 ml</button>
+            <button type="button" class="chip-btn" data-ml="2500">2500 ml</button>
+            <button type="button" class="chip-btn" data-ml="3000">3000 ml</button>
+            <button type="button" class="chip-btn" data-ml="custom">Outro</button>
+          </div>
+          <div id="cfg-water-custom-wrap" class="custom-water-wrap hidden">
+            <input type="number" id="cfg-water-custom" min="500" max="6000" step="100" placeholder="Ex: 2200">
+            <span class="unit-suffix">ml</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cfg-nutri">WhatsApp da Nutricionista</label>
+          <input type="tel" id="cfg-nutri" placeholder="(81) 99999-9999" inputmode="tel">
+        </div>
+
+        <hr class="divider">
+
+        <div class="form-group">
+          <label>Horários de Início das Refeições</label>
+          <p class="field-hint">O término é calculado automaticamente 1 min antes da próxima refeição.</p>
+          <div class="meal-times-grid">
+            <div class="time-row">
+              <label for="time-cafe">Café da Manhã</label>
+              <input type="time" id="time-cafe" required>
+              <span id="end-cafe" class="time-end-preview"></span>
+            </div>
+            <div class="time-row">
+              <label for="time-almoco">Almoço</label>
+              <input type="time" id="time-almoco" required>
+              <span id="end-almoco" class="time-end-preview"></span>
+            </div>
+            <div class="time-row">
+              <label for="time-lanche">Lanche da Tarde</label>
+              <input type="time" id="time-lanche" required>
+              <span id="end-lanche" class="time-end-preview"></span>
+            </div>
+            <div class="time-row">
+              <label for="time-jantar">Jantar</label>
+              <input type="time" id="time-jantar" required>
+              <span id="end-jantar" class="time-end-preview"></span>
+            </div>
+            <div class="time-row">
+              <label for="time-ceia">Ceia</label>
+              <input type="time" id="time-ceia" required>
+              <span id="end-ceia" class="time-end-preview"></span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Salvar Alterações</button>
+
+        <hr class="divider">
+
+        <div class="backup-section">
+          <h3>Backup Manual de Segurança</h3>
+          <p class="field-hint">Exporte seus dados para guardar ou restaurar ao trocar de celular.</p>
+          <div class="backup-actions">
+            <button type="button" id="btn-export-json" class="btn-secondary">Exportar Dados (.json)</button>
+            <label for="import-json-input" class="btn-secondary btn-file-label">Restaurar Dados (.json)</label>
+            <input type="file" id="import-json-input" accept="application/json,.json" class="sr-only">
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalhes da Célula do Relatório -->
+  <div id="cell-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cell-detail-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="cell-detail-title">Detalhes do Registro</h2>
+        <button type="button" class="icon-btn modal-close" data-close="cell-detail-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="cell-detail-date" class="detail-date"></p>
+        <div id="cell-detail-status-row" class="detail-status-row"></div>
+        <div id="cell-detail-free-badge" class="free-meal-badge hidden">🍽️ Refeição Livre Planejada</div>
+        <div class="detail-note-box">
+          <strong>Observação / Detalhe:</strong>
+          <p id="cell-detail-note">Nenhuma observação registrada.</p>
+        </div>
+        <button type="button" id="btn-edit-cell-day" class="btn-primary">Editar este dia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Zoom da Foto da Dieta -->
+  <div id="image-zoom-modal" class="modal-backdrop image-zoom-backdrop hidden" role="dialog" aria-modal="true" aria-label="Visualização ampliada da dieta">
+    <button type="button" class="zoom-close-btn" data-close="image-zoom-modal" aria-label="Fechar visualização">&times;</button>
+    <img id="image-zoom-target" src="" alt="Cardápio ampliado" class="image-zoom-target">
+  </div>
+
+  <!-- Modal de Confirmação -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="confirm-title">Confirmar ação</h2>
+        <button type="button" class="icon-btn modal-close" data-close="confirm-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+        <div class="confirm-actions">
+          <button type="button" id="btn-confirm-cancel" class="btn-secondary">Cancelar</button>
+          <button type="button" id="btn-confirm-ok" class="btn-primary">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Oculto para Renderização de Print (html2canvas) -->
+  <div id="export-card-container" class="export-card-container" aria-hidden="true"></div>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Dependência Externa CDN: html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
