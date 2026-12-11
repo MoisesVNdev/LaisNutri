@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <!-- Tela de Boas-Vindas (Onboarding) -->
@@ -218,14 +218,27 @@
               <div class="water-bar-track">
                 <div id="water-bar-fill" class="water-bar-fill" style="width: 0%"></div>
               </div>
+              <p id="water-remaining-text" class="water-remaining-text"></p>
             </div>
           </div>
 
-          <div class="water-controls">
-            <button type="button" class="water-btn water-btn-minus" data-delta="-200" aria-label="Remover 200 ml">-200 ml</button>
-            <button type="button" class="water-btn water-btn-add" data-delta="200">+200 ml</button>
-            <button type="button" class="water-btn water-btn-add" data-delta="300">+300 ml</button>
-            <button type="button" class="water-btn water-btn-add" data-delta="500">+500 ml</button>
+          <div class="water-controls-primary">
+            <button type="button" class="water-btn water-btn-add" data-delta="200">
+              <span class="water-btn-amount">+200 ml</span>
+              <span class="water-btn-sub">Copo</span>
+            </button>
+            <button type="button" class="water-btn water-btn-add" data-delta="300">
+              <span class="water-btn-amount">+300 ml</span>
+              <span class="water-btn-sub">Caneca</span>
+            </button>
+            <button type="button" class="water-btn water-btn-add" data-delta="500">
+              <span class="water-btn-amount">+500 ml</span>
+              <span class="water-btn-sub">Garrafa</span>
+            </button>
+          </div>
+          <div class="water-controls-secondary">
+            <button type="button" class="water-btn-ghost" data-delta="-200" aria-label="Remover 200 ml">−200 ml (corrigir)</button>
+            <button type="button" id="btn-water-complete" class="water-btn-complete">✓ Completar meta</button>
           </div>
         </article>
 
@@ -241,16 +254,28 @@
           <div class="status-actions" id="exercise-status-buttons" role="group" aria-label="Status do exercício">
             <button type="button" class="status-btn status-btn-A" data-exercise="A">
               <span class="status-dot dot-A" aria-hidden="true"></span>
-              <span class="status-btn-text">Feito (&ge; 30 min)</span>
+              <span class="status-btn-title">Feito</span>
+              <span class="status-btn-sub">&ge; 30 min</span>
             </button>
             <button type="button" class="status-btn status-btn-PM" data-exercise="PM">
               <span class="status-dot dot-PM" aria-hidden="true"></span>
-              <span class="status-btn-text">Parcial (&lt; 30 min)</span>
+              <span class="status-btn-title">Parcial</span>
+              <span class="status-btn-sub">&lt; 30 min</span>
             </button>
             <button type="button" class="status-btn status-btn-E" data-exercise="E">
               <span class="status-dot dot-E" aria-hidden="true"></span>
-              <span class="status-btn-text">Não fiz</span>
+              <span class="status-btn-title">Não fiz</span>
+              <span class="status-btn-sub">0 min</span>
             </button>
+          </div>
+          <div id="exercise-note-wrap" class="exercise-note-wrap hidden">
+            <div class="exercise-quick-chips" id="exercise-quick-chips">
+              <button type="button" class="mini-chip" data-ex-label="Caminhada">Caminhada</button>
+              <button type="button" class="mini-chip" data-ex-label="Musculação">Musculação</button>
+              <button type="button" class="mini-chip" data-ex-label="Corrida">Corrida</button>
+              <button type="button" class="mini-chip" data-ex-label="Funcional">Funcional</button>
+            </div>
+            <input type="text" id="exercise-note" placeholder="Qual treino fez hoje? (opcional)">
           </div>
         </article>
       </section>
@@ -532,6 +557,6 @@
 
   <!-- Dependência Externa CDN: html2canvas -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-  <script src="./app.js?v=3" defer></script>
+  <script src="./app.js?v=4" defer></script>
 </body>
 </html>

@@ -359,8 +359,9 @@ textarea:focus {
   color: #FFFFFF;
   padding: 5px 10px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: clamp(0.74rem, 3vw, 0.8rem);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .app-header .icon-btn {
@@ -484,14 +485,15 @@ textarea:focus {
   background: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  padding: 8px 10px;
   min-height: 42px;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: clamp(0.78rem, 3.2vw, 0.88rem);
   color: var(--text);
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 
 .date-nav-btn:disabled {
@@ -566,15 +568,17 @@ textarea:focus {
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 8px 4px;
+  padding: 8px 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  font-size: 0.76rem;
+  font-size: clamp(0.68rem, 2.8vw, 0.78rem);
   font-weight: 600;
   color: var(--text-muted);
   min-height: 54px;
+  white-space: nowrap;
   transition: transform 0.1s ease, border-color 0.15s ease;
 }
 
@@ -641,17 +645,31 @@ textarea:focus {
   background: var(--surface-muted);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 10px 6px;
-  min-height: 56px;
+  padding: 10px 4px;
+  min-height: 60px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 0.82rem;
+  gap: 4px;
+  font-size: clamp(0.74rem, 3.1vw, 0.84rem);
   font-weight: 600;
   color: var(--text);
+  line-height: 1.2;
+  text-align: center;
   transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.status-btn-title {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-btn-sub {
+  font-size: clamp(0.68rem, 2.8vw, 0.75rem);
+  font-weight: 500;
+  opacity: 0.85;
+  white-space: nowrap;
 }
 
 .status-btn:active {
@@ -769,23 +787,59 @@ textarea:focus {
   transition: width 0.35s ease;
 }
 
-.water-controls {
+.water-remaining-text {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--water);
+}
+
+.water-remaining-text.done {
+  color: var(--leaf-dark);
+}
+
+.water-controls-primary {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
+.water-controls-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .water-btn {
-  min-height: 44px;
+  min-height: 50px;
   border-radius: var(--radius-sm);
   font-weight: 700;
-  font-size: 0.86rem;
   border: 1.5px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px;
+  white-space: nowrap;
   transition: transform 0.1s ease;
 }
 
 .water-btn:active {
   transform: scale(0.96);
+}
+
+.water-btn-amount {
+  font-size: clamp(0.82rem, 3.4vw, 0.92rem);
+  font-weight: 800;
+}
+
+.water-btn-sub {
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .water-btn-add {
@@ -794,10 +848,58 @@ textarea:focus {
   color: #0369A1;
 }
 
-.water-btn-minus {
+.water-btn-ghost {
   background: var(--surface-muted);
-  border-color: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.water-btn-complete {
+  background: var(--leaf-soft);
+  border: 1px solid var(--status-A-border);
+  border-radius: 8px;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.exercise-note-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exercise-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-chip {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mini-chip.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-ink);
 }
 
 /* ========================
@@ -1048,14 +1150,15 @@ textarea:focus {
 }
 
 .period-btn {
-  padding: 9px 6px;
+  padding: 9px 4px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border);
   background: var(--surface-muted);
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: clamp(0.74rem, 3vw, 0.82rem);
   font-weight: 600;
   min-height: 40px;
+  white-space: nowrap;
 }
 
 .period-btn.active {

@@ -214,7 +214,8 @@
     return {
       meals,
       waterMl: 0,
-      exercise: 'NI'
+      exercise: 'NI',
+      exerciseNote: ''
     };
   }
 
@@ -235,6 +236,7 @@
     });
     base.waterMl = Number(existing.waterMl || 0);
     base.exercise = existing.exercise || 'NI';
+    base.exerciseNote = existing.exerciseNote || '';
     return base;
   }
 
@@ -614,6 +616,20 @@
     waterPill.className = `status-badge status-${waterStatus}`;
     waterPill.textContent = waterStatus;
 
+    const remainingEl = document.getElementById('water-remaining-text');
+    const completeBtn = document.getElementById('btn-water-complete');
+    if (waterMl >= goalMl) {
+      const extra = waterMl - goalMl;
+      remainingEl.textContent =
+        extra > 0 ? `🎉 Meta batida! (+${formatMl(extra)} ml extra)` : '🎉 Meta diária atingida!';
+      remainingEl.classList.add('done');
+      completeBtn.classList.add('hidden');
+    } else {
+      remainingEl.textContent = `Faltam ${formatMl(goalMl - waterMl)} ml para a meta`;
+      remainingEl.classList.remove('done');
+      completeBtn.classList.remove('hidden');
+    }
+
     // Módulo de Exercício
     const exStatus = dayLog.exercise;
     const exPill = document.getElementById('exercise-status-pill');
@@ -623,6 +639,23 @@
     document.querySelectorAll('#exercise-status-buttons .status-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.exercise === exStatus);
     });
+
+    const exNoteWrap = document.getElementById('exercise-note-wrap');
+    const exNoteInput = document.getElementById('exercise-note');
+    if (exStatus === 'A' || exStatus === 'PM') {
+      exNoteWrap.classList.remove('hidden');
+      if (document.activeElement !== exNoteInput) {
+        exNoteInput.value = dayLog.exerciseNote || '';
+      }
+      document.querySelectorAll('#exercise-quick-chips .mini-chip').forEach((chip) => {
+        chip.classList.toggle(
+          'active',
+          (dayLog.exerciseNote || '').toLowerCase() === chip.dataset.exLabel.toLowerCase()
+        );
+      });
+    } else {
+      exNoteWrap.classList.add('hidden');
+    }
 
     renderHeader();
   }
@@ -694,17 +727,18 @@
       };
     }
     if (habitKey === 'exercise') {
+      const baseNote =
+        dayLog.exercise === 'A'
+          ? 'Exercício físico concluído (>= 30 min).'
+          : dayLog.exercise === 'PM'
+          ? 'Exercício parcial (< 30 min).'
+          : dayLog.exercise === 'E'
+          ? 'Não realizou exercício físico neste dia.'
+          : 'Não informado.';
       return {
         status: dayLog.exercise,
         isFree: false,
-        note:
-          dayLog.exercise === 'A'
-            ? 'Exercício físico concluído (>= 30 min).'
-            : dayLog.exercise === 'PM'
-            ? 'Exercício parcial (< 30 min).'
-            : dayLog.exercise === 'E'
-            ? 'Não realizou exercício físico neste dia.'
-            : 'Não informado.',
+        note: dayLog.exerciseNote ? `${baseNote} Treino: ${dayLog.exerciseNote}` : baseNote,
         label: 'Exercícios (>= 30 min)'
       };
     }
@@ -1371,7 +1405,7 @@
     });
 
     // Controles de Água
-    document.querySelectorAll('.water-btn').forEach((btn) => {
+    document.querySelectorAll('.water-btn, .water-btn-ghost').forEach((btn) => {
       btn.addEventListener('click', () => {
         const delta = parseInt(btn.dataset.delta, 10);
         const day = ensureDayLog(selectedDate);
@@ -1382,14 +1416,42 @@
       });
     });
 
+    document.getElementById('btn-water-complete').addEventListener('click', () => {
+      const day = ensureDayLog(selectedDate);
+      day.waterMl = Math.max(Number(day.waterMl || 0), profile.waterGoalMl || 2000);
+      saveLogs();
+      checkYesterdayAlert();
+      renderDiaryTab();
+      showToast('Meta de água completada!');
+    });
+
     // Botões de Exercício
     document.querySelectorAll('#exercise-status-buttons .status-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const clicked = btn.dataset.exercise;
         const day = ensureDayLog(selectedDate);
         day.exercise = day.exercise === clicked ? 'NI' : clicked;
+        if (day.exercise === 'E' || day.exercise === 'NI') {
+          day.exerciseNote = '';
+        }
         saveLogs();
         checkYesterdayAlert();
+        renderDiaryTab();
+      });
+    });
+
+    document.getElementById('exercise-note').addEventListener('input', (e) => {
+      const day = ensureDayLog(selectedDate);
+      day.exerciseNote = e.target.value;
+      saveLogs();
+    });
+
+    document.querySelectorAll('#exercise-quick-chips .mini-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const day = ensureDayLog(selectedDate);
+        const label = chip.dataset.exLabel;
+        day.exerciseNote = day.exerciseNote === label ? '' : label;
+        saveLogs();
         renderDiaryTab();
       });
     });
