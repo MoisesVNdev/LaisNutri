@@ -1,5 +1,5 @@
 :root {
-  --bg: #F4F7F5;
+  --bg: #FFF9F6;
   --surface: #FFFFFF;
   --surface-muted: #F8FAFC;
   --text: #0F172A;
@@ -7,9 +7,17 @@
   --text-subtle: #64748B;
   --border: #E2E8F0;
 
-  --primary: #16A34A;
-  --primary-dark: #15803D;
-  --primary-soft: #DCFCE7;
+  /* Identidade Visual FitJá */
+  --primary: #EA5A1C;
+  --primary-dark: #D14810;
+  --primary-ink: #C2410C;
+  --primary-soft: #FFF0E8;
+  --primary-border: #FDBA9B;
+
+  /* Verde Folha (Secundário) */
+  --leaf: #22C55E;
+  --leaf-dark: #16A34A;
+  --leaf-soft: #DCFCE7;
 
   --water: #0284C7;
   --water-soft: #E0F2FE;
@@ -85,7 +93,7 @@ button {
 }
 
 /* ========================
-   ONBOARDING
+   ONBOARDING (TEMA FITJÁ)
    ======================== */
 .onboarding-screen {
   min-height: 100dvh;
@@ -93,7 +101,7 @@ button {
   align-items: center;
   justify-content: center;
   padding: 20px 16px;
-  background: linear-gradient(180deg, #DCFCE7 0%, var(--bg) 45%);
+  background: linear-gradient(180deg, #EA5A1C 0%, #EA5A1C 28%, var(--bg) 28.2%);
 }
 
 .onboarding-card {
@@ -103,7 +111,7 @@ button {
   border-radius: var(--radius-lg);
   padding: 24px 20px;
   box-shadow: var(--shadow-md);
-  border: 1px solid var(--border);
+  border: 1px solid var(--primary-border);
 }
 
 .onboarding-brand {
@@ -119,8 +127,9 @@ button {
 
 .onboarding-brand h1 {
   margin: 0;
-  font-size: 1.5rem;
-  color: var(--primary-dark);
+  font-size: 1.55rem;
+  color: var(--primary);
+  font-weight: 800;
 }
 
 .onboarding-brand p {
@@ -171,6 +180,7 @@ textarea {
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
+  font-size: 16px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -178,7 +188,7 @@ input:focus,
 textarea:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+  box-shadow: 0 0 0 3px rgba(234, 90, 28, 0.16);
 }
 
 .water-goal-chips {
@@ -274,7 +284,7 @@ textarea:focus {
 }
 
 .btn-outline-dark {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(15, 23, 42, 0.25);
   color: var(--text);
   font-weight: 600;
@@ -294,7 +304,7 @@ textarea:focus {
 }
 
 /* ========================
-   APP SHELL & HEADER
+   APP SHELL & HEADER (LARANJA FITJÁ + TEXTO BRANCO)
    ======================== */
 .app-shell {
   min-height: 100dvh;
@@ -309,27 +319,28 @@ textarea:focus {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(244, 247, 245, 0.92);
-  backdrop-filter: blur(8px);
-  padding: 12px 16px 10px;
+  background: linear-gradient(135deg, #EA5A1C 0%, #D94B12 100%);
+  color: #FFFFFF;
+  padding: 14px 16px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+  box-shadow: 0 2px 10px rgba(234, 90, 28, 0.22);
 }
 
 .header-greeting {
   margin: 0;
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
   line-height: 1.2;
+  color: #FFFFFF;
 }
 
 .header-goal {
   margin: 2px 0 0;
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .header-right {
@@ -343,13 +354,19 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #FFF7ED;
-  border: 1px solid #FED7AA;
-  color: #C2410C;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
   padding: 5px 10px;
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+.app-header .icon-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
 }
 
 .app-main {
@@ -394,9 +411,9 @@ textarea:focus {
 }
 
 .alert-info {
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
-  color: #1E3A8A;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: #7C2D12;
 }
 
 .alert-warning {
@@ -422,14 +439,14 @@ textarea:focus {
   background: var(--surface);
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--primary-border);
 }
 
 .link-btn {
   background: none;
   border: none;
   padding: 0;
-  color: var(--primary-dark);
+  color: var(--primary-ink);
   font-weight: 700;
   text-decoration: underline;
 }
@@ -510,8 +527,8 @@ textarea:focus {
 }
 
 .btn-quick-perfect {
-  background: var(--primary-soft);
-  color: var(--primary-dark);
+  background: var(--leaf-soft);
+  color: #166534;
   border: 1px solid var(--status-A-border);
   border-radius: 999px;
   padding: 7px 14px;
@@ -543,13 +560,18 @@ textarea:focus {
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-muted);
-  min-height: 52px;
+  min-height: 54px;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.meal-pill:active {
+  transform: scale(0.96);
 }
 
 .meal-pill.active {
   border-color: var(--primary);
   background: var(--primary-soft);
-  color: var(--primary-dark);
+  color: var(--primary-ink);
 }
 
 .meal-pill-dot {
@@ -606,7 +628,7 @@ textarea:focus {
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 6px;
-  min-height: 54px;
+  min-height: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -615,7 +637,11 @@ textarea:focus {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text);
-  transition: all 0.12s ease;
+  transition: transform 0.1s ease, background-color 0.12s ease;
+}
+
+.status-btn:active {
+  transform: scale(0.97);
 }
 
 .status-dot {
@@ -660,9 +686,9 @@ textarea:focus {
 }
 
 .free-meal-chip.active {
-  background: #FFF7ED;
-  border-color: #FB923C;
-  color: #9A3412;
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .meal-note-wrap {
@@ -741,6 +767,11 @@ textarea:focus {
   font-weight: 700;
   font-size: 0.86rem;
   border: 1.5px solid;
+  transition: transform 0.1s ease;
+}
+
+.water-btn:active {
+  transform: scale(0.96);
 }
 
 .water-btn-add {
@@ -790,8 +821,8 @@ textarea:focus {
 .save-indicator {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--primary-dark);
-  background: var(--primary-soft);
+  color: #166534;
+  background: var(--leaf-soft);
   padding: 3px 8px;
   border-radius: 999px;
 }
@@ -856,7 +887,7 @@ textarea:focus {
   display: block;
   font-size: 1.25rem;
   font-weight: 800;
-  color: var(--primary-dark);
+  color: var(--primary);
 }
 
 .stat-label {
@@ -870,13 +901,32 @@ textarea:focus {
   padding: 12px;
 }
 
+.table-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
 .table-legend-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px 10px;
   font-size: 0.74rem;
   color: var(--text-muted);
+}
+
+.btn-jump-today {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .legend-item {
@@ -895,23 +945,30 @@ textarea:focus {
 .table-scroll-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  user-select: none;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+}
+
+.table-scroll-wrap.is-dragging {
+  cursor: grabbing;
 }
 
 .report-table {
   border-collapse: collapse;
   width: max-content;
   min-width: 100%;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
 }
 
 .report-table th,
 .report-table td {
   border: 1px solid var(--border);
   text-align: center;
-  padding: 7px 6px;
-  min-width: 34px;
+  padding: 9px 6px;
+  min-width: 40px;
 }
 
 .report-table thead th {
@@ -927,11 +984,11 @@ textarea:focus {
   z-index: 2;
   background: var(--surface);
   text-align: left;
-  min-width: 118px;
-  max-width: 128px;
+  min-width: 120px;
+  max-width: 130px;
   font-weight: 600;
   padding-left: 8px;
-  box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
+  box-shadow: 2px 0 4px rgba(15, 23, 42, 0.05);
 }
 
 .report-table thead th.col-habit {
@@ -940,9 +997,9 @@ textarea:focus {
 }
 
 .report-table th.today-col {
-  background: var(--primary-soft);
-  color: var(--primary-dark);
-  border-bottom: 2px solid var(--primary);
+  background: var(--primary);
+  color: #FFFFFF;
+  border-bottom: 2px solid var(--primary-dark);
 }
 
 .cell-btn {
@@ -950,7 +1007,7 @@ textarea:focus {
   border: none;
   background: transparent;
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   padding: 2px 0;
   color: inherit;
 }
@@ -960,7 +1017,7 @@ textarea:focus {
 .cell-E { background: var(--status-E-bg); color: #991B1B; }
 .cell-NI { background: var(--status-NI-bg); color: var(--status-NI); }
 .cell-off { background: #FAFAFA; color: #94A3B8; }
-.cell-today { box-shadow: inset 0 0 0 1.5px var(--primary); }
+.cell-today { box-shadow: inset 0 0 0 2px var(--primary); }
 
 .table-tip {
   margin: 8px 0 0;
@@ -990,7 +1047,7 @@ textarea:focus {
 .period-btn.active {
   background: var(--primary-soft);
   border-color: var(--primary);
-  color: var(--primary-dark);
+  color: var(--primary-ink);
 }
 
 .share-buttons-stack {
@@ -1030,10 +1087,22 @@ textarea:focus {
   color: var(--text-subtle);
   font-size: 0.76rem;
   font-weight: 600;
+  position: relative;
 }
 
 .bottom-nav-btn.active {
-  color: var(--primary-dark);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.bottom-nav-btn.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 32px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--primary);
 }
 
 /* ========================
@@ -1152,9 +1221,9 @@ textarea:focus {
   gap: 6px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: #FFF7ED;
-  border: 1px solid #FB923C;
-  color: #9A3412;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary-ink);
   font-size: 0.82rem;
   font-weight: 700;
   margin-bottom: 10px;
@@ -1225,7 +1294,7 @@ textarea:focus {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 2px solid #16A34A;
+  border-bottom: 3px solid #EA5A1C;
   padding-bottom: 12px;
   margin-bottom: 14px;
 }
@@ -1233,7 +1302,7 @@ textarea:focus {
 .export-title {
   margin: 0;
   font-size: 20px;
-  color: #15803D;
+  color: #EA5A1C;
 }
 
 .export-meta {

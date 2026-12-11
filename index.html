@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#16A34A">
+  <meta name="theme-color" content="#EA5A1C">
   <meta name="description" content="NutriCheck PWA — Acompanhamento diário de dieta, água e exercícios.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -303,18 +303,21 @@
 
         <!-- Tabela Dinâmica do Mês -->
         <article class="card table-card">
-          <div class="table-legend-bar">
-            <span class="legend-item"><i class="dot-A"></i> A = Acertou</span>
-            <span class="legend-item"><i class="dot-PM"></i> PM = Pode Melhorar</span>
-            <span class="legend-item"><i class="dot-E"></i> E = Errou</span>
-            <span class="legend-item"><i class="dot-NI"></i> NI = Não Informou</span>
+          <div class="table-top-bar">
+            <div class="table-legend-bar">
+              <span class="legend-item"><i class="dot-A"></i> A = Acertou</span>
+              <span class="legend-item"><i class="dot-PM"></i> PM = Pode Melhorar</span>
+              <span class="legend-item"><i class="dot-E"></i> E = Errou</span>
+              <span class="legend-item"><i class="dot-NI"></i> NI = Não Informou</span>
+            </div>
+            <button type="button" id="btn-scroll-today" class="btn-jump-today hidden">Ir para Hoje</button>
           </div>
-          <div class="table-scroll-wrap">
+          <div class="table-scroll-wrap" id="table-scroll-wrap">
             <table id="monthly-report-table" class="report-table">
               <!-- Renderizado via JS -->
             </table>
           </div>
-          <p class="table-tip">Toque em qualquer célula para ver observações ou editar aquele dia.</p>
+          <p class="table-tip">Arraste para os lados para navegar nos dias. Toque em uma célula para ver detalhes.</p>
         </article>
 
         <!-- Compartilhamento para Nutricionista -->

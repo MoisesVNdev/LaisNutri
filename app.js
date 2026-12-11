@@ -783,16 +783,85 @@
 
     table.innerHTML = thead + tbody;
 
-    // Bind cliques nas células
-    table.querySelectorAll('.cell-btn').forEach((btn) => {
-      btn.onclick = () => openCellDetail(btn.dataset.date, btn.dataset.habit);
-    });
-
     // Estatísticas do topo
     const adherencePct = totalActiveCells > 0 ? Math.round((totalACells / totalActiveCells) * 100) : 0;
     document.getElementById('stat-adherence').textContent = `${adherencePct}%`;
     document.getElementById('stat-days').textContent = String(registeredDaysSet.size);
     document.getElementById('stat-streak').textContent = `${calculateStreak()}d`;
+
+    // Mostrar botão "Ir para Hoje" se o mês atual estiver visível
+    const jumpTodayBtn = document.getElementById('btn-scroll-today');
+    const todayHeader = table.querySelector('th.today-col');
+    if (jumpTodayBtn) {
+      jumpTodayBtn.classList.toggle('hidden', !todayHeader);
+    }
+
+    // Centralizar tabela automaticamente no dia atual
+    if (todayHeader) {
+      requestAnimationFrame(() => scrollTableToToday(false));
+    }
+  }
+
+  function scrollTableToToday(smooth = true) {
+    const wrap = document.getElementById('table-scroll-wrap');
+    const todayHeader = document.querySelector('#monthly-report-table th.today-col');
+    if (!wrap || !todayHeader) return;
+
+    const stickyCol = document.querySelector('#monthly-report-table th.col-habit');
+    const stickyWidth = stickyCol ? stickyCol.offsetWidth : 120;
+    const availableWidth = wrap.clientWidth - stickyWidth;
+    const targetLeft =
+      todayHeader.offsetLeft - stickyWidth - Math.max(0, (availableWidth - todayHeader.offsetWidth) / 2);
+
+    wrap.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: smooth ? 'smooth' : 'auto'
+    });
+  }
+
+  function setupReportTableInteractions() {
+    const wrap = document.getElementById('table-scroll-wrap');
+    const table = document.getElementById('monthly-report-table');
+    if (!wrap || !table) return;
+
+    let isPointerDown = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let didDrag = false;
+
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // Touch usa rolagem nativa fluida
+      if (e.button !== 0) return;
+      isPointerDown = true;
+      didDrag = false;
+      startX = e.clientX;
+      startScrollLeft = wrap.scrollLeft;
+      wrap.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) didDrag = true;
+      wrap.scrollLeft = startScrollLeft - dx;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      wrap.classList.remove('is-dragging');
+    });
+
+    // Delegação de evento única para todas as células (mais leve e rápida)
+    table.addEventListener('click', (e) => {
+      if (didDrag) {
+        didDrag = false;
+        return;
+      }
+      const btn = e.target.closest('.cell-btn');
+      if (!btn) return;
+      openCellDetail(btn.dataset.date, btn.dataset.habit);
+    });
   }
 
   function openCellDetail(dateStr, habitKey) {
@@ -1398,6 +1467,8 @@
 
     document.getElementById('btn-share-whatsapp').addEventListener('click', handleShareWhatsApp);
     document.getElementById('btn-download-csv').addEventListener('click', handleDownloadCsv);
+    document.getElementById('btn-scroll-today').addEventListener('click', () => scrollTableToToday(true));
+    setupReportTableInteractions();
 
     // Configurações
     document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nutricheck-v1';
+const CACHE_NAME = 'nutricheck-v2';
 
 const CORE_ASSETS = [
   './',
