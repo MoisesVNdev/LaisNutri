@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
   <!-- Tela de Boas-Vindas (Onboarding) -->
@@ -83,6 +83,18 @@
     </header>
 
     <main class="app-main">
+      <!-- Banner de Instalação PWA -->
+      <div id="pwa-install-banner" class="alert-banner alert-install hidden">
+        <div class="alert-text">
+          <strong>Instalar NutriCheck no celular</strong>
+          <span>Acesse direto da tela inicial, mesmo offline.</span>
+        </div>
+        <div class="install-banner-actions">
+          <button type="button" id="btn-install-pwa" class="btn-sm btn-primary">Instalar</button>
+          <button type="button" id="btn-dismiss-install" class="btn-sm btn-outline-dark" aria-label="Dispensar">&times;</button>
+        </div>
+      </div>
+
       <!-- ABA 1: HOJE (DIÁRIO) -->
       <section id="tab-hoje" class="tab-panel active" aria-labelledby="nav-hoje">
         <!-- Alerta de dia anterior pendente -->
@@ -448,6 +460,15 @@
         <hr class="divider">
 
         <div class="backup-section">
+          <h3>Instalar Aplicativo (PWA)</h3>
+          <p id="ios-install-hint" class="field-hint hidden">No iPhone/iPad (Safari): toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</p>
+          <button type="button" id="btn-install-pwa-settings" class="btn-primary hidden">📲 Instalar NutriCheck na Tela Inicial</button>
+          <p id="pwa-already-installed" class="field-hint hidden">O aplicativo já está instalado ou pronto para uso via menu do navegador.</p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="backup-section">
           <h3>Backup Manual de Segurança</h3>
           <p class="field-hint">Exporte seus dados para guardar ou restaurar ao trocar de celular.</p>
           <div class="backup-actions">
@@ -511,6 +532,6 @@
 
   <!-- Dependência Externa CDN: html2canvas -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </body>
 </html>

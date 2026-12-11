@@ -423,6 +423,20 @@ textarea:focus {
   font-weight: 600;
 }
 
+.alert-install {
+  background: #FFFFFF;
+  border: 1.5px solid var(--primary);
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .alert-text {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'nutricheck-v2';
+const CACHE_NAME = 'nutricheck-v3';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=3',
+  './app.js?v=3',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -12,7 +12,13 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((url) =>
+          cache.add(new Request(url, { cache: 'reload' }))
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -36,14 +42,12 @@ self.addEventListener('fetch', (event) => {
   const requestUrl = new URL(event.request.url);
   if (requestUrl.protocol !== 'http:' && requestUrl.protocol !== 'https:') return;
 
+  const isSameOrigin = requestUrl.origin === self.location.origin;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(isSameOrigin ? new Request(event.request, { cache: 'no-cache' }) : event.request)
       .then((networkResponse) => {
-        if (
-          networkResponse &&
-          networkResponse.status === 200 &&
-          requestUrl.origin === self.location.origin
-        ) {
+        if (networkResponse && networkResponse.status === 200 && isSameOrigin) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);

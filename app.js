@@ -52,6 +52,7 @@
   let confirmCallback = null;
   let toastTimer = null;
   let dietSaveTimer = null;
+  let deferredInstallPrompt = null;
 
   // ========================
   // UTILITÁRIOS DE DATA LOCAL (SEM UTC)
@@ -1533,14 +1534,111 @@
   }
 
   // ========================
-  // SERVICE WORKER REGISTRATION
+  // INSTALAÇÃO PWA & SERVICE WORKER
   // ========================
+  function isStandaloneMode() {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  }
+
+  function updateInstallUi() {
+    const banner = document.getElementById('pwa-install-banner');
+    const settingsBtn = document.getElementById('btn-install-pwa-settings');
+    const iosHint = document.getElementById('ios-install-hint');
+    const installedMsg = document.getElementById('pwa-already-installed');
+    if (!banner || !settingsBtn) return;
+
+    if (isStandaloneMode()) {
+      banner.classList.add('hidden');
+      settingsBtn.classList.add('hidden');
+      if (iosHint) iosHint.classList.add('hidden');
+      if (installedMsg) installedMsg.classList.remove('hidden');
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      const dismissed = sessionStorage.getItem('nutricheck_install_dismissed') === '1';
+      banner.classList.toggle('hidden', dismissed);
+      settingsBtn.classList.remove('hidden');
+      if (iosHint) iosHint.classList.add('hidden');
+      if (installedMsg) installedMsg.classList.add('hidden');
+    } else if (isIosDevice()) {
+      banner.classList.add('hidden');
+      settingsBtn.classList.add('hidden');
+      if (iosHint) iosHint.classList.remove('hidden');
+      if (installedMsg) installedMsg.classList.add('hidden');
+    } else {
+      banner.classList.add('hidden');
+      settingsBtn.classList.add('hidden');
+      if (iosHint) iosHint.classList.add('hidden');
+      if (installedMsg) installedMsg.classList.remove('hidden');
+    }
+  }
+
+  async function triggerPwaInstall() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    updateInstallUi();
+    if (outcome === 'accepted') {
+      showToast('NutriCheck instalado na tela inicial!');
+    }
+  }
+
+  function setupPwaInstallEvents() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallUi();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallUi();
+      showToast('NutriCheck instalado!');
+    });
+
+    const btnBanner = document.getElementById('btn-install-pwa');
+    const btnSettings = document.getElementById('btn-install-pwa-settings');
+    const btnDismiss = document.getElementById('btn-dismiss-install');
+
+    if (btnBanner) btnBanner.addEventListener('click', triggerPwaInstall);
+    if (btnSettings) btnSettings.addEventListener('click', triggerPwaInstall);
+    if (btnDismiss) {
+      btnDismiss.addEventListener('click', () => {
+        sessionStorage.setItem('nutricheck_install_dismissed', '1');
+        document.getElementById('pwa-install-banner').classList.add('hidden');
+      });
+    }
+
+    updateInstallUi();
+  }
+
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {
-          // Registro silencioso caso esteja em ambiente sem suporte
-        });
+        navigator.serviceWorker
+          .register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update().catch(() => {});
+          })
+          .catch(() => {
+            // Registro silencioso caso esteja em ambiente sem suporte
+          });
       });
     }
   }
@@ -1550,6 +1648,7 @@
   // ========================
   document.addEventListener('DOMContentLoaded', () => {
     registerServiceWorker();
+    setupPwaInstallEvents();
     loadStorage();
     bindEvents();
 
