@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
   <!-- Tela de Boas-Vindas (Onboarding) -->
@@ -137,10 +137,11 @@
           <button type="button" id="btn-late-night-ceia" class="link-btn">Registrar na Ceia de ontem</button>
         </div>
 
-        <!-- Atalho de preenchimento rápido -->
+        <!-- Atalho de preenchimento rápido + progresso do dia -->
         <div class="quick-fill-row">
+          <span id="daily-habits-progress" class="daily-progress-pill">0/7 hábitos</span>
           <button type="button" id="btn-mark-all-perfect" class="btn-quick-perfect">
-            <span aria-hidden="true">✨</span> Marcar dia todo como Segui 100%
+            <span aria-hidden="true">✨</span> Marcar dia 100%
           </button>
         </div>
 
@@ -225,15 +226,15 @@
           <div class="water-controls-primary">
             <button type="button" class="water-btn water-btn-add" data-delta="200">
               <span class="water-btn-amount">+200 ml</span>
-              <span class="water-btn-sub">Copo</span>
+              <span class="water-btn-sub">💧 Copo</span>
             </button>
             <button type="button" class="water-btn water-btn-add" data-delta="300">
               <span class="water-btn-amount">+300 ml</span>
-              <span class="water-btn-sub">Caneca</span>
+              <span class="water-btn-sub">🥤 Caneca</span>
             </button>
             <button type="button" class="water-btn water-btn-add" data-delta="500">
               <span class="water-btn-amount">+500 ml</span>
-              <span class="water-btn-sub">Garrafa</span>
+              <span class="water-btn-sub">🍶 Garrafa</span>
             </button>
           </div>
           <div class="water-controls-secondary">
@@ -269,13 +270,16 @@
             </button>
           </div>
           <div id="exercise-note-wrap" class="exercise-note-wrap hidden">
-            <div class="exercise-quick-chips" id="exercise-quick-chips">
-              <button type="button" class="mini-chip" data-ex-label="Caminhada">Caminhada</button>
+            <div class="exercise-quick-chips" id="exercise-quick-chips" aria-label="Atividades físicas (pode selecionar mais de uma)">
               <button type="button" class="mini-chip" data-ex-label="Musculação">Musculação</button>
+              <button type="button" class="mini-chip" data-ex-label="Esteira">Esteira</button>
+              <button type="button" class="mini-chip" data-ex-label="Caminhada">Caminhada</button>
               <button type="button" class="mini-chip" data-ex-label="Corrida">Corrida</button>
               <button type="button" class="mini-chip" data-ex-label="Funcional">Funcional</button>
+              <button type="button" class="mini-chip" data-ex-label="Bike">Bike</button>
+              <button type="button" class="mini-chip" data-ex-label="Pilates">Pilates</button>
             </div>
-            <input type="text" id="exercise-note" placeholder="Qual treino fez hoje? (opcional)">
+            <input type="text" id="exercise-note" placeholder="Ex: Musculação + Esteira 30 min (opcional)">
           </div>
         </article>
       </section>
@@ -557,6 +561,6 @@
 
   <!-- Dependência Externa CDN: html2canvas -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
-  <script src="./app.js?v=4" defer></script>
+  <script src="./app.js?v=5" defer></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
   const LOGS_KEY = 'nutricheck_logs';
 
   const MEAL_ORDER = ['cafe', 'almoco', 'lanche', 'jantar', 'ceia'];
+  const TAB_ORDER = ['hoje', 'dieta', 'relatorio'];
   const MEAL_LABELS = {
     cafe: 'Café da Manhã',
     almoco: 'Almoço',
@@ -518,6 +519,14 @@
     document.getElementById('btn-prev-day').disabled = selectedDate <= profile.startDate;
     document.getElementById('btn-next-day').disabled = selectedDate >= today;
 
+    // Progresso diário (X/7 hábitos)
+    const loggedCount = countLoggedHabits(dayLog);
+    const progressPill = document.getElementById('daily-habits-progress');
+    if (progressPill) {
+      progressPill.textContent = `${loggedCount}/7 hábitos`;
+      progressPill.classList.toggle('complete', loggedCount === 7);
+    }
+
     // Banner modo retroativo
     const retroBanner = document.getElementById('retro-banner');
     if (selectedDate !== today) {
@@ -623,11 +632,15 @@
       remainingEl.textContent =
         extra > 0 ? `🎉 Meta batida! (+${formatMl(extra)} ml extra)` : '🎉 Meta diária atingida!';
       remainingEl.classList.add('done');
-      completeBtn.classList.add('hidden');
+      completeBtn.textContent = '✓ Meta concluída';
+      completeBtn.classList.add('is-done');
+      completeBtn.disabled = true;
     } else {
       remainingEl.textContent = `Faltam ${formatMl(goalMl - waterMl)} ml para a meta`;
       remainingEl.classList.remove('done');
-      completeBtn.classList.remove('hidden');
+      completeBtn.textContent = '✓ Completar meta';
+      completeBtn.classList.remove('is-done');
+      completeBtn.disabled = false;
     }
 
     // Módulo de Exercício
@@ -647,11 +660,12 @@
       if (document.activeElement !== exNoteInput) {
         exNoteInput.value = dayLog.exerciseNote || '';
       }
+      const tokens = parseExerciseTokens(dayLog.exerciseNote);
       document.querySelectorAll('#exercise-quick-chips .mini-chip').forEach((chip) => {
-        chip.classList.toggle(
-          'active',
-          (dayLog.exerciseNote || '').toLowerCase() === chip.dataset.exLabel.toLowerCase()
+        const isActive = tokens.some(
+          (t) => t.toLowerCase() === chip.dataset.exLabel.toLowerCase()
         );
+        chip.classList.toggle('active', isActive);
       });
     } else {
       exNoteWrap.classList.add('hidden');
@@ -1308,11 +1322,26 @@
   }
 
   // ========================
-  // NAVEGAÇÃO DE ABAS
+  // NAVEGAÇÃO DE ABAS E SWIPE
   // ========================
-  function switchTab(tabName) {
+  function getActiveTabName() {
+    const active = document.querySelector('.bottom-nav-btn.active');
+    return active ? active.dataset.tab : 'hoje';
+  }
+
+  function switchTab(tabName, direction = null) {
+    const prevIdx = TAB_ORDER.indexOf(getActiveTabName());
+    const nextIdx = TAB_ORDER.indexOf(tabName);
+    const inferredDir =
+      direction || (nextIdx > prevIdx ? 'right' : nextIdx < prevIdx ? 'left' : null);
+
     document.querySelectorAll('.tab-panel').forEach((panel) => {
-      panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      const isTarget = panel.id === `tab-${tabName}`;
+      panel.classList.remove('slide-from-right', 'slide-from-left');
+      panel.classList.toggle('active', isTarget);
+      if (isTarget && inferredDir) {
+        panel.classList.add(inferredDir === 'right' ? 'slide-from-right' : 'slide-from-left');
+      }
     });
     document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
@@ -1320,6 +1349,64 @@
     if (tabName === 'relatorio') {
       renderReportTab();
     }
+  }
+
+  function setupSwipeTabNavigation() {
+    const main = document.querySelector('.app-main');
+    if (!main) return;
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let ignoreSwipe = false;
+
+    main.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) {
+          ignoreSwipe = true;
+          return;
+        }
+        const target = e.target;
+        const modalOpen = Boolean(document.querySelector('.modal-backdrop:not(.hidden)'));
+        ignoreSwipe =
+          modalOpen ||
+          Boolean(target.closest('#table-scroll-wrap, input, textarea, select'));
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+      },
+      { passive: true }
+    );
+
+    main.addEventListener(
+      'touchend',
+      (e) => {
+        if (ignoreSwipe || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        const dt = Date.now() - startTime;
+
+        if (dt > 500 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) {
+          return;
+        }
+
+        const currentIdx = TAB_ORDER.indexOf(getActiveTabName());
+        if (dx < 0 && currentIdx < TAB_ORDER.length - 1) {
+          switchTab(TAB_ORDER[currentIdx + 1], 'right');
+        } else if (dx > 0 && currentIdx > 0) {
+          switchTab(TAB_ORDER[currentIdx - 1], 'left');
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  function parseExerciseTokens(note) {
+    return (note || '')
+      .split('+')
+      .map((part) => part.trim())
+      .filter(Boolean);
   }
 
   // ========================
@@ -1444,17 +1531,35 @@
       const day = ensureDayLog(selectedDate);
       day.exerciseNote = e.target.value;
       saveLogs();
+      const tokens = parseExerciseTokens(day.exerciseNote);
+      document.querySelectorAll('#exercise-quick-chips .mini-chip').forEach((chip) => {
+        const isActive = tokens.some(
+          (t) => t.toLowerCase() === chip.dataset.exLabel.toLowerCase()
+        );
+        chip.classList.toggle('active', isActive);
+      });
     });
 
     document.querySelectorAll('#exercise-quick-chips .mini-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const day = ensureDayLog(selectedDate);
         const label = chip.dataset.exLabel;
-        day.exerciseNote = day.exerciseNote === label ? '' : label;
+        const tokens = parseExerciseTokens(day.exerciseNote);
+        const existingIdx = tokens.findIndex(
+          (t) => t.toLowerCase() === label.toLowerCase()
+        );
+        if (existingIdx >= 0) {
+          tokens.splice(existingIdx, 1);
+        } else {
+          tokens.push(label);
+        }
+        day.exerciseNote = tokens.join(' + ');
         saveLogs();
         renderDiaryTab();
       });
     });
+
+    setupSwipeTabNavigation();
 
     // Minha Dieta (Texto)
     document.getElementById('diet-text-input').addEventListener('input', (e) => {

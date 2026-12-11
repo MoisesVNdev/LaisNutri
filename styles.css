@@ -373,6 +373,7 @@ textarea:focus {
 .app-main {
   padding: 12px 14px;
   flex: 1;
+  overflow-x: hidden;
 }
 
 .tab-panel {
@@ -383,6 +384,30 @@ textarea:focus {
 
 .tab-panel.active {
   display: flex;
+  animation: tabFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-panel.active.slide-from-right {
+  animation: tabSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-panel.active.slide-from-left {
+  animation: tabSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tabSlideFromRight {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes tabSlideFromLeft {
+  from { opacity: 0; transform: translateX(-22px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 /* ========================
@@ -539,7 +564,26 @@ textarea:focus {
 
 .quick-fill-row {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.daily-progress-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.daily-progress-pill.complete {
+  background: var(--leaf-soft);
+  border-color: var(--status-A-border);
+  color: #166534;
 }
 
 .btn-quick-perfect {
@@ -642,8 +686,9 @@ textarea:focus {
 }
 
 .status-btn {
-  background: var(--surface-muted);
+  background: var(--surface);
   border: 1.5px solid var(--border);
+  border-bottom-width: 3px;
   border-radius: var(--radius-sm);
   padding: 10px 4px;
   min-height: 60px;
@@ -657,7 +702,7 @@ textarea:focus {
   color: var(--text);
   line-height: 1.2;
   text-align: center;
-  transition: transform 0.1s ease, background-color 0.12s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .status-btn-title {
@@ -752,7 +797,7 @@ textarea:focus {
 }
 
 .water-fill-rect {
-  transition: y 0.35s ease;
+  transition: y 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .water-info {
@@ -784,7 +829,7 @@ textarea:focus {
   height: 100%;
   background: var(--water);
   border-radius: 999px;
-  transition: width 0.35s ease;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .water-remaining-text {
@@ -805,18 +850,20 @@ textarea:focus {
 }
 
 .water-controls-secondary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 8px;
 }
 
 .water-btn {
-  min-height: 50px;
+  min-height: 52px;
   border-radius: var(--radius-sm);
   font-weight: 700;
-  border: 1.5px solid;
+  border: 1.5px solid #CBD5E1;
+  border-bottom-width: 3px;
+  background: #FFFFFF;
+  color: var(--text);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -824,52 +871,63 @@ textarea:focus {
   gap: 2px;
   padding: 6px 4px;
   white-space: nowrap;
-  transition: transform 0.1s ease;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .water-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
+  border-color: var(--water);
+  background: #F0F9FF;
 }
 
 .water-btn-amount {
-  font-size: clamp(0.82rem, 3.4vw, 0.92rem);
+  font-size: clamp(0.84rem, 3.4vw, 0.94rem);
   font-weight: 800;
+  color: var(--text);
 }
 
 .water-btn-sub {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  opacity: 0.85;
+  color: var(--water);
 }
 
 .water-btn-add {
-  background: var(--water-soft);
-  border-color: #7DD3FC;
-  color: #0369A1;
+  background: #FFFFFF;
+  border-color: #CBD5E1;
 }
 
 .water-btn-ghost {
   background: var(--surface-muted);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 600;
-  padding: 7px 12px;
-  min-height: 36px;
+  padding: 8px 10px;
+  min-height: 38px;
   white-space: nowrap;
+  text-align: center;
 }
 
 .water-btn-complete {
   background: var(--leaf-soft);
   border: 1px solid var(--status-A-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: #166534;
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 7px 12px;
-  min-height: 36px;
+  padding: 8px 10px;
+  min-height: 38px;
   white-space: nowrap;
+  text-align: center;
+}
+
+.water-btn-complete.is-done {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+  color: #15803D;
+  cursor: default;
 }
 
 .exercise-note-wrap {
